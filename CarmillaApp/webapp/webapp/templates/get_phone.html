@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% load static %}    
+{% block content %}
+
+<div class="content-info">
+    <form method="post" action="{% url 'get_code' %}">
+        {% csrf_token %}
+        <label>Введите ваш номер телефона</label>
+        <input type="text" id="phone" name="phone">
+        <button type="submit" class="btn-56"> Подтвердить</button>
+    </form>
+    
+</div>
+{% endblock content %}

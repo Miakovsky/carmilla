@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% load static %}    
+{% block content %}
+
+<div class="content-info">
+    {% for appointment in appointments %}
+        <a href="{% url 'cancel_or_edit_appointment' appointment.employee.service_type.id appointment.id %}"><button class="btn-56">{{appointment}}</button></a>
+    {% endfor %}
+
+</div>
+{% endblock content %}

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load static %}    
+{% block content %}
+
+<div class="content-info">
+    <h1>НАШИ УСЛУГИ</h1>
+    {% for service_type in service_types %}
+    <h2>{{service_type.name}}</h2>
+    <table class="table">
+        {% for service in services %}
+        {% if service.service_type == service_type %}
+        <tr>
+            <td>
+                <p>{{service.name}}</p>
+            </td>
+            <td>
+                <p>{{service.cost}} ₽</p>
+            </td>
+        </tr>
+        {% endif %}
+        {% endfor %}
+    </table>
+    {% endfor %}
+
+</div>
+{% endblock content %}

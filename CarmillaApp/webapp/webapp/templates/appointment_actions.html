@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% load static %}    
+{% block content %}
+
+<div class="content-info">
+    <h1>Что вы желаете сделать?</h1>
+
+    <a href="{% url 'appointment_type' %}"><button class="btn-56"> Записаться</button></a>
+    <form method="post" action="{% url 'get_phone' %}">
+        {% csrf_token %}
+        <button type="submit" name="action" class="btn-56" value="edit"> Перенести запись</button>
+        <button type="submit" name="action" class="btn-56" value="cancel"> Отменить запись</button>
+    </form>
+</div>
+{% endblock content %}

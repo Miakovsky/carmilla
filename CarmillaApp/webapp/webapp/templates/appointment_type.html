@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% load static %}    
+{% block content %}
+
+<div class="content-info">
+    {% for service_type in service_types %}
+    <a href="{% url 'appointment' service_type.id %}"><button class="btn-56">{{service_type.name}}</button></a>
+    
+    {% endfor %}
+
+</div>
+{% endblock content %}

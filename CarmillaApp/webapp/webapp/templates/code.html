@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}    
+{% block content %}
+
+<div class="content-info">
+    <h1>На ваш номер телефона придет код подтверждения</h1>
+    <form method="post" action="{% url 'code_confirm' %}">
+        {% csrf_token %}
+        <label>Пожалуйста, введите его ниже для подтверждения вашей личности.</label>
+        <input type="text" id="code" name="code">
+        {% if incorrect %}
+            <p>Код введен неправильно. Попробуйте снова.</p>
+        {% endif %}
+        <button type="submit" class="btn-56"> Подтвердить</button>
+    </form>
+    
+</div>
+{% endblock content %}

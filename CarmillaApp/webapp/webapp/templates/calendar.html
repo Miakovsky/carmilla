@@ -1,0 +1,33 @@
+    <table class="calendar-table">
+        <thead>
+            <tr>
+                <th>Время</th>
+                {% for employee in employees %}
+                    <th>{{ employee.name }}<br><small>{{ employee.title }}</small></th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for hour in hours %}
+                <tr>
+                    <td><strong>{{ hour }}</strong></td>
+                    
+                    {% for employee in employees %}
+                        <td data-employee-id="{{ employee.id }}">
+                            {% for appointment in appointments %}
+                                {% if appointment.employee.id == employee.id %}
+                                        {% if appointment.time_of_appointment|stringformat:"s"|slice:":5" == hour %}
+                                            <div class="colored-cell">{{appointment.time_of_appointment}}-{{appointment.end_time}}</div>
+                                        {% elif appointment.time_of_appointment|stringformat:"s"|slice:":5" <= hour and appointment.end_time|stringformat:"s"|slice:":5" > hour%}
+                                            <div class="colored-cell"><br></div>
+                                        
+                                        {% endif %}
+                                        
+                                {% endif %}
+                            {% endfor %}
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>

@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+{% load static %}    
+{% block content %}
+{% load schedule_tags %}
+<script>
+    var duration = 0;
+    var cost = 0;
+    
+function change_cost_duration(service){
+    var cb = document.getElementById(service)
+    if (cb.checked) {
+        fetch(`/change_cost_duration/?service=${service}`)
+        .then(response => response.json())
+        .then(data => {
+            duration += data.duration;
+            cost += data.cost;
+            var duration_element = document.getElementById('duration');
+            var cost_element = document.getElementById('cost');
+            cost_element.textContent = 'Стоимость записи: '+cost+ ' ₽';
+            duration_element.textContent = 'Длительность записи: '+duration+ ' ч.';});
+        }
+    
+    else {
+        fetch(`/change_cost_duration/?service=${service}`)
+        .then(response => response.json())
+        .then(data => {
+            duration -= data.duration;
+            cost -= data.cost;
+            var duration_element = document.getElementById('duration');
+            var cost_element = document.getElementById('cost');
+            cost_element.textContent = 'Стоимость записи: '+cost+ ' ₽';
+            duration_element.textContent = 'Длительность записи: '+duration+ ' ч.';});
+            
+    }   
+}
+</script>
+
+
+
+
+<div class="content-appointment">
+<div class="content-sidebar">
+    {% if current_appointment %}
+        <form method="post" action="{% url 'new_appointment' %}">
+            {% csrf_token %}
+            <h2>УСЛУГИ</h2>
+            <div class="checkbox">
+                {% for service in services %}
+                <div>
+                    {% if service.name in current_services %}      
+                        <input class="checkbox-input" type="checkbox" value="{{service.name}}" id="{{service.name}}" name="services" onclick="change_cost_duration(id)" checked>
+                    {% else %}
+                        <input class="checkbox-input" type="checkbox" value="{{service.name}}" id="{{service.name}}" name="services" onclick="change_cost_duration(id)">
+                    {% endif %}
+                    <label for="{{service.name}}">{{service.name}} ({{service.cost}} ₽)</label>
+                </div>
+                {% endfor %}
+                <script>
+                    function check_services_upon_load() {
+                    var checkedCheckboxes = document.querySelectorAll('.checkbox-input:checked');
+                        for (const s of checkedCheckboxes) {
+                            change_cost_duration(s.defaultValue);}}
+                    check_services_upon_load();
+                </script>
+            </div>
+            <h2>МАСТЕР</h2>
+            <div>
+                <select id="employee" name="employee">
+                    {% for employee in employees %}
+                        {% if employee == current_appointment.employee %}
+                            <option value="{{employee.id}}" selected>{{employee}}</option>
+                        {% else %}
+                            <option value="{{employee.id}}">{{employee}}</option>
+                        {% endif %}
+                    
+                    {% endfor %}
+                </select>
+            </div>
+            <h2>ДАТА И ВРЕМЯ</h2>
+            <label for="start">Выберите дату</label>
+            <input type="date" id="appointment-start-date" name="appointment-start-date" value="{{today|date:'Y-m-d'}}" min="{{today|date:'Y-m-d'}}" max="2030-12-31" required>
+            <label for="start">Выберите время</label>
+            <input type="time" id="appointment-start-time" name="appointment-start-time" min="9:00" max="17:00" value="{{current_appointment.time_of_appointment}}" required>
+
+            <h2>ВАШИ ДАННЫЕ</h2>
+            <label>*Ваше имя</label>
+            <input type="text" id="start" name="{{current_appointment.client.name}}" value="Валерия" required >
+            <label>*Ваш номер телефона</label>
+            <input type="text" id="start" name="client_phone" value="{{current_appointment.client.phone}}" required>
+            <label>Электронная почта</label>
+            {% if current_appointment.client.email %}
+                <input type="text" id="start" name="client_email" value="{{current_appointment.client.email}}">
+            {% else %}
+                <input type="text" id="start" name="client_email">
+            {% endif %}
+            
+            
+
+
+            <p id="duration">Длительность записи: 0 ч.</p>
+            <p id="cost">Стоимость записи: 0 ₽</p>
+            <button type="submit" class="btn-56"> ЗАПИСАТЬСЯ</button>
+        {% else %}
+            <form method="post" action="{% url 'new_appointment' %}">
+            {% csrf_token %}
+            <h2>УСЛУГИ</h2>
+            <div class="checkbox">
+                {% for service in services %}
+                <div>
+                    <input class="checkbox-input" type="checkbox" value="{{service.name}}" id="{{service.name}}" name="services" onclick="change_cost_duration(id)">
+                    <label for="{{service.name}}">{{service.name}} ({{service.cost}} ₽)</label>
+                </div>
+                {% endfor %}
+            </div>
+            <h2>МАСТЕР</h2>
+            <div>
+                <select id="employee" name="employee">
+                    {% for employee in employees %}
+                    <option value="{{employee.id}}">{{employee}}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <h2>ДАТА И ВРЕМЯ</h2>
+            <label for="start">Выберите дату</label>
+            <input type="date" id="appointment-start-date" name="appointment-start-date" value="{{today|date:'Y-m-d'}}" min="{{today|date:'Y-m-d'}}" max="2030-12-31" required>
+            <label for="start">Выберите время</label>
+            <input type="time" id="appointment-start-time" name="appointment-start-time" min="9:00" max="17:00" value="10:00" required>
+
+            <h2>ВАШИ ДАННЫЕ</h2>
+            <label>*Ваше имя</label>
+            <input type="text" id="start" name="client_name" value="Валерия" required >
+            <label>*Ваш номер телефона</label>
+            <input type="text" id="start" name="client_phone" value="+7(912)423-32-54" required>
+            <label>Электронная почта</label>
+            <input type="text" id="start" name="client_email">
+
+
+            <p id="duration">Длительность записи: 0 ч.</p>
+            <p id="cost">Стоимость записи: 0 ₽</p>
+            <button type="submit" class="btn-56"> ЗАПИСАТЬСЯ</button>
+        {% endif %}
+
+    </form>
+</div>
+<div class="content-calendar" id="calendar-container">
+    {% include 'calendar.html' %} 
+</div>
+</div>
+
+<script>
+document.getElementById('appointment-start-date').addEventListener('change', function() {
+    var selectedDate = this.value;
+    const pathParts = window.location.pathname.split('/');
+    const serviceType = pathParts[pathParts.length - 1];
+    console.log('Загрузка данных для:', selectedDate, 'service_type:', pathParts);
+    
+    console.log('Загрузка данных для:', selectedDate, 'service_type:', serviceType);
+    
+    document.getElementById('calendar-container').innerHTML = '<p>Загрузка...</p>';
+    
+    fetch(`/appointment-by-date/${serviceType}/?date=${selectedDate}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('calendar-container').innerHTML = data.html;
+            } else {
+                document.getElementById('calendar-container').innerHTML = '<p>Ошибка загрузки данных</p>';
+            }
+        })
+        .catch(error => {
+            document.getElementById('calendar-container').innerHTML = '<p>Ошибка соединения</p>';
+            console.error('Error:', error);
+        });
+
+})
+</script>
+{% endblock content %}
+
